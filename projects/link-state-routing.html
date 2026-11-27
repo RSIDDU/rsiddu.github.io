@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Link-State Routing Engine engineering case study:
+        dynamic routing, forwarding tables, network convergence,
+        and failure recovery.">
+
+    <title>Link-State Routing Engine | Portfolio</title>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../style.css">
+
+</head>
+
+<body id="page-top">
+
+    <!-- SIDEBAR -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top"
+        id="sideNav">
+
+        <a class="navbar-brand sidebar-brand"
+            href="../index.html">
+
+            <img class="profile-photo"
+                src="../assets/images/IMG_9903.JPG"
+                alt="Profile photograph">
+
+            <span class="sidebar-name">
+                Link-State Routing Engine
+            </span>
+
+            <span class="sidebar-role">
+                Engineering Case Study
+            </span>
+
+        </a>
+
+        <button class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarResponsive"
+            aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse"
+            id="navbarResponsive">
+
+            <ul class="navbar-nav">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="../index.html">
+                        ← Portfolio
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#overview">
+                        Overview
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#architecture">
+                        Architecture
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#simulation">
+                        Network Simulation
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#implementation">
+                        Implementation
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#decisions">
+                        Design Decisions
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#testing">
+                        Testing & Results
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#challenges">
+                        Challenges
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#source">
+                        Source Code
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </nav>
+
+
+    <main class="container-fluid p-0">
+
+
+        <!-- OVERVIEW -->
+
+        <section class="resume-section" id="overview">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">
+                    NETWORK ENGINEERING
+                </p>
+
+                <h1 class="case-title">
+                    Link-State
+                    <span>Routing Engine</span>
+                </h1>
+
+                <p class="case-subtitle">
+                    Network Algorithms · Routing Convergence ·
+                    Fault Tolerance
+                </p>
+
+                <p class="case-description">
+                    A Java-based routing control plane that
+                    responds to network topology changes,
+                    computes updated routes using a supplied
+                    shortest-path solver, constructs forwarding
+                    tables, and publishes consistent routing
+                    state during network failures and recovery.
+                </p>
+
+                <div class="case-tags">
+
+                    <span>Java 21+</span>
+                    <span>Dijkstra's Algorithm</span>
+                    <span>Graph Theory</span>
+                    <span>TCP Sockets</span>
+                    <span>Concurrency</span>
+                    <span>Fault Tolerance</span>
+
+                </div>
+
+                <div class="case-metrics">
+
+                    <div class="case-metric">
+                        <strong>9/9</strong>
+                        <span>Forwarding Unit Tests</span>
+                    </div>
+
+                    <div class="case-metric">
+                        <strong>7</strong>
+                        <span>Verified Generations</span>
+                    </div>
+
+                    <div class="case-metric">
+                        <strong>64</strong>
+                        <span>Maximum Supported Routers</span>
+                    </div>
+
+                </div>
+
+                <div class="case-actions">
+
+                    <a class="btn btn-primary"
+                        href="https://github.com/RSIDDU/link-state-routing-engine"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        View GitHub ↗
+
+                    </a>
+
+                    <a class="btn btn-outline-primary"
+                        href="#simulation">
+
+                        Explore Network Simulation
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ARCHITECTURE -->
+
+        <section class="resume-section" id="architecture">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">SYSTEM DESIGN</p>
+
+                <h2>Architecture</h2>
+
+                <p class="case-description">
+                    When a network link fails or recovers,
+                    the controller must update its topology,
+                    recompute routes and replace the previously
+                    installed forwarding state.
+                </p>
+
+                <div class="architecture-diagram">
+
+                    <div class="arch-node">
+                        <strong>Topology Simulator</strong>
+                        <span>INIT / LINK_DOWN / LINK_UP</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node">
+                        <strong>TCP Communication Layer</strong>
+                        <span>JSON messages and typed events</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node arch-dark">
+                        <strong>RoutingController</strong>
+                        <span>Event validation and orchestration</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node">
+                        <strong>Topology Graph</strong>
+                        <span>Capture one immutable snapshot</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node">
+                        <strong>Dijkstra Solver</strong>
+                        <span>Distances and predecessors for every root</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node arch-dark">
+                        <strong>ForwardingTableBuilder</strong>
+                        <span>Next hop, route cost and reachability</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node">
+                        <strong>Complete Forwarding Snapshot</strong>
+                        <span>Atomic replacement and generation tracking</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- INTERACTIVE NETWORK SIMULATION -->
+
+        <section class="resume-section" id="simulation">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">
+                    INTERACTIVE ROUTING DEMONSTRATION
+                </p>
+
+                <h2>Network Simulation</h2>
+
+                <p class="case-description">
+                    Explore how forwarding decisions change
+                    when network links fail and recover.
+                    This interactive demonstration illustrates
+                    the five-router topology from the project
+                    tutorial.
+                </p>
+
+                <div class="routing-demo">
+
+                    <div class="routing-controls">
+
+                        <button class="routing-button active"
+                            data-stage="initial">
+                            Initial
+                        </button>
+
+                        <button class="routing-button"
+                            data-stage="failure">
+                            Link Failure
+                        </button>
+
+                        <button class="routing-button"
+                            data-stage="partition">
+                            Partition
+                        </button>
+
+                        <button class="routing-button"
+                            data-stage="recovery">
+                            Recovery
+                        </button>
+
+                    </div>
+
+                    <svg class="routing-network"
+                        viewBox="0 0 600 330"
+                        role="img"
+                        aria-label="Five-router network topology">
+
+                        <!-- LINKS -->
+
+                        <line id="link12"
+                            class="network-link"
+                            x1="100" y1="70"
+                            x2="300" y2="70"/>
+
+                        <line id="link23"
+                            class="network-link"
+                            x1="300" y1="70"
+                            x2="500" y2="70"/>
+
+                        <line id="link14"
+                            class="network-link"
+                            x1="100" y1="70"
+                            x2="100" y2="260"/>
+
+                        <line id="link45"
+                            class="network-link"
+                            x1="100" y1="260"
+                            x2="500" y2="260"/>
+
+                        <line id="link35"
+                            class="network-link"
+                            x1="500" y1="70"
+                            x2="500" y2="260"/>
+
+
+                        <!-- LINK COSTS -->
+
+                        <text x="200" y="52"
+                            class="network-cost">10</text>
+
+                        <text x="400" y="52"
+                            class="network-cost">20</text>
+
+                        <text x="78" y="165"
+                            class="network-cost">5</text>
+
+                        <text x="300" y="245"
+                            class="network-cost">15</text>
+
+                        <text x="522" y="165"
+                            class="network-cost">5</text>
+
+
+                        <!-- ROUTERS -->
+
+                        <g class="network-router endpoint">
+
+                            <circle cx="100" cy="70" r="32"/>
+
+                            <text x="100" y="76">R1</text>
+
+                        </g>
+
+                        <g class="network-router">
+
+                            <circle cx="300" cy="70" r="32"/>
+
+                            <text x="300" y="76">R2</text>
+
+                        </g>
+
+                        <g class="network-router endpoint">
+
+                            <circle cx="500" cy="70" r="32"/>
+
+                            <text x="500" y="76">R3</text>
+
+                        </g>
+
+                        <g class="network-router">
+
+                            <circle cx="100" cy="260" r="32"/>
+
+                            <text x="100" y="266">R4</text>
+
+                        </g>
+
+                        <g class="network-router">
+
+                            <circle cx="500" cy="260" r="32"/>
+
+                            <text x="500" y="266">R5</text>
+
+                        </g>
+
+                    </svg>
+
+                    <div class="routing-legend">
+
+                        <span>
+                            <i class="legend-blue"></i>
+                            Selected Route
+                        </span>
+
+                        <span>
+                            <i class="legend-gray"></i>
+                            Available Link
+                        </span>
+
+                        <span>
+                            <i class="legend-red"></i>
+                            Failed Link
+                        </span>
+
+                    </div>
+
+                    <h3 class="routing-result-title">
+                        Forwarding Entry: R1 → R3
+                    </h3>
+
+                    <div class="case-metrics routing-metrics">
+
+                        <div class="case-metric">
+                            <strong id="next-hop">R4</strong>
+                            <span>Next Hop</span>
+                        </div>
+
+                        <div class="case-metric">
+                            <strong id="route-cost">25</strong>
+                            <span>Total Route Cost</span>
+                        </div>
+
+                        <div class="case-metric">
+                            <strong id="route-status">
+                                Reachable
+                            </strong>
+                            <span>Destination Status</span>
+                        </div>
+
+                    </div>
+
+                    <p id="routing-description"
+                        class="routing-description"
+                        aria-live="polite">
+
+                        The lowest-cost route from R1 to R3
+                        passes through R4 and R5.
+
+                    </p>
+
+                </div>
+
+                <p class="evidence-hint">
+                    Illustrative visualization of the tutorial
+                    topology, not a live connection to the Java engine.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- IMPLEMENTATION -->
+
+        <section class="resume-section" id="implementation">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">
+                    ENGINEERING CONTRIBUTION
+                </p>
+
+                <h2>My Implementation</h2>
+
+                <p class="case-description">
+                    My contribution focuses on two core
+                    components that transform shortest-path
+                    calculations into installed forwarding state.
+                </p>
+
+                <div class="case-grid">
+
+                    <article class="case-card">
+
+                        <h3>Routing Controller</h3>
+
+                        <p>
+                            Implemented lifecycle validation,
+                            topology event processing,
+                            graph snapshot creation and
+                            per-router route recomputation.
+                        </p>
+
+                        <code>RoutingController.handle()</code>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Forwarding Table Builder</h3>
+
+                        <p>
+                            Converted shortest-path distances
+                            and predecessor chains into
+                            complete next-hop forwarding tables.
+                        </p>
+
+                        <code>ForwardingTableBuilder.build()</code>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Snapshot Publication</h3>
+
+                        <p>
+                            Assembled all router tables before
+                            publishing a complete replacement
+                            through the supplied forwarding store.
+                        </p>
+
+                        <code>ForwardingSnapshot</code>
+                        <code>forwarding.publish()</code>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Convergence Observability</h3>
+
+                        <p>
+                            Recorded monotonic timestamps
+                            for event acceptance, computation
+                            and completed publication.
+                        </p>
+
+                        <code>System.nanoTime()</code>
+                        <code>AuditRecord</code>
+
+                    </article>
+
+                </div>
+
+                <div class="case-note">
+
+                    <h3>Project Attribution</h3>
+
+                    <p>
+                        Developed as an academic networking
+                        project at California State University,
+                        Sacramento. The instructor provided
+                        Dijkstra's algorithm, graph storage,
+                        TCP communication, JSON parsing,
+                        immutable snapshot types, atomic storage,
+                        and verification tools. My contribution
+                        consists of the routing controller,
+                        forwarding-table construction and
+                        integration of these components.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ENGINEERING DECISIONS -->
+
+        <section class="resume-section" id="decisions">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">
+                    TECHNICAL REASONING
+                </p>
+
+                <h2>Engineering Decisions</h2>
+
+                <div class="case-grid">
+
+                    <article class="case-card">
+
+                        <h3>Coherent Graph Snapshots</h3>
+
+                        <p>
+                            Every router's shortest-path
+                            calculation uses the same captured
+                            topology snapshot. This prevents
+                            tables from being constructed using
+                            different versions of the network.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Atomic Publication</h3>
+
+                        <p>
+                            A complete forwarding snapshot
+                            replaces the previous generation.
+                            Readers can observe the previous
+                            complete state during computation,
+                            rather than partially updated tables.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Ordered Event Processing</h3>
+
+                        <p>
+                            Preserved the supplied synchronized
+                            controller boundary to prevent
+                            overlapping topology updates and
+                            stale computation results.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Explicit Unreachable Routes</h3>
+
+                        <p>
+                            Every known destination remains
+                            represented in the forwarding table.
+                            Unreachable destinations have null
+                            next-hop and cost values, preventing
+                            obsolete routes from remaining usable.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Generation Tracking</h3>
+
+                        <p>
+                            Each accepted topology event
+                            publishes exactly one new generation,
+                            including repeated valid events.
+                            Rejected events do not advance
+                            the installed generation.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Full Route Recalculation</h3>
+
+                        <p>
+                            Recomputing routes for every router
+                            simplifies consistency and correctness.
+                            The tradeoff is additional computation
+                            compared with an incremental routing
+                            algorithm.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TESTING -->
+
+        <section class="resume-section" id="testing">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">
+                    ACTUAL EXECUTION EVIDENCE
+                </p>
+
+                <h2>Testing & Results</h2>
+
+                <p class="case-description">
+                    Verification includes focused forwarding
+                    tests and end-to-end simulator checks
+                    covering topology initialization, link
+                    failures, network partitions and recovery.
+                </p>
+
+                <div class="evidence-grid">
+
+
+                    <!-- UNIT TESTS -->
+
+                    <article class="evidence-card">
+
+                        <a href="../assets/images/routing/unit-tests.png"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <img
+                                src="../assets/images/routing/unit-tests.png"
+                                alt="Terminal output showing forwarding unit test results"
+                                loading="lazy">
+
+                        </a>
+
+                        <div class="evidence-content">
+
+                            <span class="test-status">
+                                PASSED
+                            </span>
+
+                            <h3>Forwarding Unit Tests</h3>
+
+                            <p>
+                                Nine focused tests verify
+                                next-hop selection, self routes,
+                                unreachable destinations,
+                                large route costs, immutability
+                                and table reconstruction.
+                            </p>
+
+                            <div class="test-results">
+                                <span class="result-ok">
+                                    9/9 Passed
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- CONTROLLER -->
+
+                    <article class="evidence-card">
+
+                        <a href="../assets/images/routing/controller-running.png"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <img
+                                src="../assets/images/routing/controller-running.png"
+                                alt="Terminal showing routing controller readiness and execution"
+                                loading="lazy">
+
+                        </a>
+
+                        <div class="evidence-content">
+
+                            <span class="test-status">
+                                PASSED
+                            </span>
+
+                            <h3>Controller Initialization</h3>
+
+                            <p>
+                                The Java routing engine starts
+                                a TCP server and accepts
+                                topology events from the
+                                Python simulator.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- SIMULATOR -->
+
+                    <article class="evidence-card routing-wide-card">
+
+                        <a href="../assets/images/routing/simulator-results.png"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <img
+                                src="../assets/images/routing/simulator-results.png"
+                                alt="Topology simulator results covering failure, partition, recovery and rejection"
+                                loading="lazy">
+
+                        </a>
+
+                        <div class="evidence-content">
+
+                            <span class="test-status">
+                                PASSED
+                            </span>
+
+                            <h3>Topology Integration Tests</h3>
+
+                            <p>
+                                The supplied simulator verifies
+                                installed routes across seven
+                                forwarding generations and checks
+                                baseline routing, alternate paths,
+                                partitions, recovery, invalid events
+                                and TCP message framing.
+                            </p>
+
+                            <div class="test-results">
+
+                                <span class="result-ok">
+                                    7 Generations
+                                </span>
+
+                                <span class="result-ok">
+                                    Integration PASS
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <p class="evidence-hint">
+                    Click any screenshot to view it at full size.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHALLENGES -->
+
+        <section class="resume-section" id="challenges">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">
+                    TECHNICAL CHALLENGES
+                </p>
+
+                <h2>Challenges & Limitations</h2>
+
+                <div class="case-grid">
+
+                    <article class="case-card">
+
+                        <h3>Predecessor vs. Next Hop</h3>
+
+                        <p>
+                            A destination's immediate predecessor
+                            is not necessarily the first router
+                            after the source. Walking the
+                            predecessor chain backward identifies
+                            the correct forwarding next hop.
+                        </p>
+
+                        <code>S → N → M → D</code>
+                        <code>Next hop: N</code>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Preventing Stale Routes</h3>
+
+                        <p>
+                            Link failures can disconnect entire
+                            portions of a network. Rebuilding and
+                            replacing complete forwarding tables
+                            prevents previously reachable routes
+                            from remaining installed after a
+                            partition.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Convergence Measurement</h3>
+
+                        <p>
+                            The measured interval represents
+                            controller acceptance to forwarding
+                            publication. It does not include
+                            physical failure detection, distributed
+                            routing advertisements or packet
+                            delivery.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Simulation Scope</h3>
+
+                        <p>
+                            The engine uses a centralized network
+                            model rather than a distributed OSPF
+                            implementation. Future extensions
+                            could explore incremental computation,
+                            distributed control planes and actual
+                            packet-forwarding behavior.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SOURCE CODE -->
+
+        <section class="resume-section" id="source">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">
+                    PUBLIC REPOSITORY
+                </p>
+
+                <h2>Source Code</h2>
+
+                <p class="case-description">
+                    Explore the complete implementation,
+                    documentation, setup instructions and
+                    verification results on GitHub.
+                </p>
+
+                <div class="case-card source-card">
+
+                    <h3>Link-State Routing Engine</h3>
+
+                    <p>
+                        Java · Network Engineering ·
+                        Dynamic Routing
+                    </p>
+
+                    <pre><code>javac --release 21 cpe.java ForwardingTests.java</code></pre>
+
+                    <pre><code>java ForwardingTests</code></pre>
+
+                    <pre><code>java --source 21 cpe.java 8080</code></pre>
+
+                    <pre><code>python3 TopologySimulator.py --port 8080</code></pre>
+
+                    <p>
+                        Requires Java 21 and Python 3.10 or newer.
+                        Run the controller and simulator in
+                        separate terminals.
+                    </p>
+
+                    <div class="case-actions">
+
+                        <a class="btn btn-primary"
+                            href="https://github.com/RSIDDU/link-state-routing-engine"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            View Repository ↗
+
+                        </a>
+
+                        <a class="btn btn-outline-primary"
+                            href="../index.html#projects">
+
+                            ← Back to Portfolio
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer class="case-footer">
+
+            Ramsiddharth Reddy Yaramala |
+            Engineering Portfolio
+
+        </footer>
+
+    </main>
+
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="../script.js"></script>
+
+    <script src="../routing.js"></script>
+
+</body>
+
+</html>

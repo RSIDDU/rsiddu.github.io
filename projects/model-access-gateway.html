@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Model Access Gateway engineering case study:
+        HTTP parsing, network protocols, concurrent backend
+        communication and atomic rate limiting.">
+
+    <title>Model Access Gateway | Portfolio</title>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../style.css">
+
+</head>
+
+<body id="page-top">
+
+    <!-- SIDEBAR -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top"
+        id="sideNav">
+
+        <a class="navbar-brand sidebar-brand"
+            href="../index.html">
+
+            <img class="profile-photo"
+                src="../assets/images/IMG_9903.JPG"
+                alt="Profile photograph">
+
+            <span class="sidebar-name">
+                Model Access Gateway
+            </span>
+
+            <span class="sidebar-role">
+                Engineering Case Study
+            </span>
+
+        </a>
+
+        <button class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarResponsive"
+            aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse"
+            id="navbarResponsive">
+
+            <ul class="navbar-nav">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="../index.html">
+                        ← Portfolio
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#overview">
+                        Overview
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#architecture">
+                        Architecture
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#implementation">
+                        Implementation
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#decisions">
+                        Design Decisions
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#testing">
+                        Testing & Results
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#challenges">
+                        Challenges
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#source">
+                        Source Code
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </nav>
+
+
+    <main class="container-fluid p-0">
+
+
+        <!-- OVERVIEW -->
+
+        <section class="resume-section" id="overview">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">
+                    BACKEND ENGINEERING
+                </p>
+
+                <h1 class="case-title">
+                    Model Access
+                    <span>Gateway</span>
+                </h1>
+
+                <p class="case-subtitle">
+                    Network Protocols · Concurrent Systems ·
+                    API Rate Limiting
+                </p>
+
+                <p class="case-description">
+                    A Java-based API gateway that validates
+                    HTTP requests, coordinates multiple backend
+                    services, enforces per-user rate limits,
+                    and forwards approved requests to a local
+                    language model simulator.
+                </p>
+
+                <div class="case-tags">
+
+                    <span>Java 21+</span>
+                    <span>TCP Sockets</span>
+                    <span>HTTP/1.1</span>
+                    <span>Redis RESP2</span>
+                    <span>WHOIS</span>
+                    <span>Virtual Threads</span>
+
+                </div>
+
+                <div class="case-metrics">
+
+                    <div class="case-metric">
+                        <strong>4</strong>
+                        <span>Backend Services</span>
+                    </div>
+
+                    <div class="case-metric">
+                        <strong>60s</strong>
+                        <span>Rate Limit Window</span>
+                    </div>
+
+                    <div class="case-metric">
+                        <strong>6/6</strong>
+                        <span>Expected Burst Responses</span>
+                    </div>
+
+                </div>
+
+                <div class="case-actions">
+
+                    <a class="btn btn-primary"
+                        href="https://github.com/RSIDDU/model-access-gateway"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        View GitHub ↗
+
+                    </a>
+
+                    <a class="btn btn-outline-primary"
+                        href="#architecture">
+
+                        Explore Architecture
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ARCHITECTURE -->
+
+        <section class="resume-section" id="architecture">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">SYSTEM DESIGN</p>
+
+                <h2>Architecture</h2>
+
+                <p class="case-description">
+                    The gateway acts as an intermediary between
+                    HTTP clients and four backend services.
+                    Requests are validated and evaluated before
+                    accessing the model.
+                </p>
+
+
+                <div class="architecture-diagram">
+
+                    <div class="arch-node arch-primary">
+                        <strong>HTTP Client</strong>
+                        <span>POST /chat</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node arch-dark">
+                        <strong>Model Access Gateway</strong>
+                        <span>HTTP Parsing & Validation</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node arch-primary">
+                        <strong>Time Service</strong>
+                        <span>RFC 868 | Port 21037</span>
+                        <span>Calculate 60-second window</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <p class="arch-label">
+                        Concurrent Backend Requests
+                    </p>
+
+                    <div class="arch-branches">
+
+                        <div class="arch-node">
+
+                            <strong>WHOIS Service</strong>
+
+                            <span>Port 21043</span>
+
+                            <span>Determine user tier</span>
+
+                        </div>
+
+                        <div class="arch-node">
+
+                            <strong>Redis RESP2</strong>
+
+                            <span>Port 21379</span>
+
+                            <span>Atomic counter increment</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-node arch-dark">
+                        <strong>Rate Limit Decision</strong>
+                        <span>Default: 3 | Registered: 10</span>
+                    </div>
+
+                    <div class="arch-arrow">↓</div>
+
+                    <div class="arch-branches">
+
+                        <div class="arch-node arch-allowed">
+
+                            <strong>Allowed Request</strong>
+
+                            <span>ELIZA Model Simulator</span>
+
+                            <span>HTTP 200 OK</span>
+
+                        </div>
+
+                        <div class="arch-node arch-denied">
+
+                            <strong>Rejected Request</strong>
+
+                            <span>Model call skipped</span>
+
+                            <span>HTTP 429</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- IMPLEMENTATION -->
+
+        <section class="resume-section" id="implementation">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">ENGINEERING CONTRIBUTION</p>
+
+                <h2>My Implementation</h2>
+
+                <p class="case-description">
+                    My primary contribution was implementing
+                    the core gateway logic in Gateway.java,
+                    integrating the supplied backend services
+                    into a functional request-processing system.
+                </p>
+
+                <div class="case-grid">
+
+                    <article class="case-card">
+
+                        <h3>HTTP Processing</h3>
+
+                        <p>
+                            Implemented request parsing, header
+                            validation, CRLF framing and HTTP
+                            response construction.
+                        </p>
+
+                        <code>readRequest()</code>
+                        <code>readLine()</code>
+                        <code>writeResponse()</code>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Network Communication</h3>
+
+                        <p>
+                            Implemented TCP communication using
+                            three different application-layer
+                            protocols and their framing rules.
+                        </p>
+
+                        <code>currentWindow()</code>
+                        <code>lookupTier()</code>
+                        <code>increment()</code>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Concurrent Execution</h3>
+
+                        <p>
+                            Submitted independent WHOIS and
+                            Redis operations concurrently using
+                            executor tasks and futures.
+                        </p>
+
+                        <code>ExecutorService</code>
+                        <code>Future</code>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Access Control</h3>
+
+                        <p>
+                            Implemented tier-based rate limiting,
+                            backend failure handling and
+                            conditional model access.
+                        </p>
+
+                        <code>serve()</code>
+                        <code>HTTP 429</code>
+                        <code>HTTP 502</code>
+
+                    </article>
+
+                </div>
+
+                <div class="case-note">
+
+                    <h3>Project Attribution</h3>
+
+                    <p>
+                        Developed as an academic networking
+                        project at California State University,
+                        Sacramento. The instructor supplied
+                        the original scaffold, backend services,
+                        supporting utilities, ELIZA provider
+                        and implementation tutorials.
+                        My contribution focuses on the gateway
+                        implementation and its integration.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- DESIGN DECISIONS -->
+
+        <section class="resume-section" id="decisions">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">TECHNICAL REASONING</p>
+
+                <h2>Engineering Decisions</h2>
+
+                <div class="case-grid">
+
+                    <article class="case-card">
+
+                        <h3>Atomic Rate Limiting</h3>
+
+                        <p>
+                            Redis INCR atomically increments
+                            each user's request counter.
+                            This avoids lost updates when
+                            multiple requests arrive concurrently.
+                        </p>
+
+                        <code>usage:&lt;window&gt;:&lt;userId&gt;</code>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Concurrent Backend I/O</h3>
+
+                        <p>
+                            WHOIS and Redis operations are
+                            independent, allowing both to
+                            execute concurrently rather than
+                            waiting for one before starting
+                            the other.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Protocol-Level Implementation</h3>
+
+                        <p>
+                            Working directly with TCP sockets
+                            exposes message boundaries, byte
+                            ordering, encoding and validation
+                            requirements that higher-level
+                            libraries normally abstract away.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Resource Protection</h3>
+
+                        <p>
+                            Over-limit requests are rejected
+                            before contacting the model.
+                            Socket timeouts and resource cleanup
+                            also help prevent indefinitely
+                            blocked connections.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TESTING -->
+
+        <section class="resume-section" id="testing">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">ACTUAL EXECUTION EVIDENCE</p>
+
+                <h2>Testing & Results</h2>
+
+                <p class="case-description">
+                    The published implementation was run
+                    locally on macOS. The following screenshots
+                    capture actual service initialization,
+                    HTTP responses and rate-limit testing.
+                </p>
+
+                <div class="evidence-grid">
+
+
+                    <article class="evidence-card">
+
+                        <a href="../assets/images/gateway/services-running.png"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <img
+                                src="../assets/images/gateway/services-running.png"
+                                alt="Terminal showing all four backend services starting"
+                                loading="lazy">
+
+                        </a>
+
+                        <div class="evidence-content">
+
+                            <span class="test-status">
+                                PASSED
+                            </span>
+
+                            <h3>Backend Initialization</h3>
+
+                            <p>
+                                Time, WHOIS, Redis RESP2
+                                and the ELIZA provider started
+                                successfully.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="evidence-card">
+
+                        <a href="../assets/images/gateway/gateway-running.png"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <img
+                                src="../assets/images/gateway/gateway-running.png"
+                                alt="Terminal showing GATEWAY_READY on port 8080"
+                                loading="lazy">
+
+                        </a>
+
+                        <div class="evidence-content">
+
+                            <span class="test-status">
+                                PASSED
+                            </span>
+
+                            <h3>Gateway Initialization</h3>
+
+                            <p>
+                                The Java gateway successfully
+                                started and listened on
+                                port 8080.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="evidence-card">
+
+                        <a href="../assets/images/gateway/rate-limit-test.png"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <img
+                                src="../assets/images/gateway/rate-limit-test.png"
+                                alt="Successful HTTP request followed by three HTTP 200 responses and one HTTP 429 response"
+                                loading="lazy">
+
+                        </a>
+
+                        <div class="evidence-content">
+
+                            <span class="test-status">
+                                PASSED
+                            </span>
+
+                            <h3>Sequential Rate Limiting</h3>
+
+                            <p>
+                                The gateway returned a model
+                                response for a valid request.
+                                Three subsequent requests
+                                from a fresh default-tier user
+                                succeeded, while the fourth
+                                was rejected.
+                            </p>
+
+                            <div class="test-results">
+
+                                <span class="result-ok">200</span>
+                                <span class="result-ok">200</span>
+                                <span class="result-ok">200</span>
+                                <span class="result-denied">429</span>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="evidence-card">
+
+                        <a href="../assets/images/gateway/concurrency-test.png"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            <img
+                                src="../assets/images/gateway/concurrency-test.png"
+                                alt="Concurrent test returning three HTTP 200 and three HTTP 429 responses"
+                                loading="lazy">
+
+                        </a>
+
+                        <div class="evidence-content">
+
+                            <span class="test-status">
+                                PASSED
+                            </span>
+
+                            <h3>Concurrent Rate Limiting</h3>
+
+                            <p>
+                                Six concurrent requests from
+                                the same default-tier user
+                                produced exactly three accepted
+                                and three rejected responses.
+                            </p>
+
+                            <div class="test-results">
+
+                                <span class="result-ok">3 × 200</span>
+
+                                <span class="result-denied">3 × 429</span>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <p class="evidence-hint">
+                    Click any screenshot to view it at full size.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHALLENGES -->
+
+        <section class="resume-section" id="challenges">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">TECHNICAL CHALLENGES</p>
+
+                <h2>Challenges & Limitations</h2>
+
+                <div class="case-grid">
+
+                    <article class="case-card">
+
+                        <h3>TCP Message Boundaries</h3>
+
+                        <p>
+                            TCP delivers a byte stream rather
+                            than complete application messages.
+                            Correct framing requires respecting
+                            fixed lengths, CRLF delimiters,
+                            declared lengths and EOF.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Unsigned Time Values</h3>
+
+                        <p>
+                            RFC 868 timestamps use unsigned
+                            32-bit integers. Java's signed int
+                            representation requires unsigned
+                            conversion before calculating
+                            the rate-limit window.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Fixed-Window Rate Limiting</h3>
+
+                        <p>
+                            Requests near a minute boundary
+                            can create bursts across adjacent
+                            windows. A sliding-window algorithm
+                            could provide smoother enforcement.
+                        </p>
+
+                    </article>
+
+                    <article class="case-card">
+
+                        <h3>Production Readiness</h3>
+
+                        <p>
+                            The current implementation uses
+                            local simulated services and
+                            caller-supplied user IDs. A production
+                            system would require authentication,
+                            TLS, monitoring and stronger
+                            request validation.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SOURCE CODE -->
+
+        <section class="resume-section" id="source">
+
+            <div class="resume-section-content">
+
+                <p class="eyebrow">PUBLIC REPOSITORY</p>
+
+                <h2>Source Code</h2>
+
+                <p class="case-description">
+                    Explore the complete gateway implementation,
+                    architecture documentation, setup instructions
+                    and recorded verification results on GitHub.
+                </p>
+
+                <div class="case-card source-card">
+
+                    <h3>Model Access Gateway</h3>
+
+                    <p>Java · Networking · Backend Systems</p>
+
+                    <pre><code>./start.sh</code></pre>
+
+                    <pre><code>java Gateway.java</code></pre>
+
+                    <p>
+                        Requires Java 21 or newer.
+                        Run the services and gateway in
+                        separate terminals.
+                    </p>
+
+                    <div class="case-actions">
+
+                        <a class="btn btn-primary"
+                            href="https://github.com/RSIDDU/model-access-gateway"
+                            target="_blank"
+                            rel="noopener noreferrer">
+
+                            View Repository ↗
+
+                        </a>
+
+                        <a class="btn btn-outline-primary"
+                            href="../index.html#projects">
+
+                            ← Back to Portfolio
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer class="case-footer">
+
+            Ramsiddharth Reddy Yaramala |
+            Engineering Portfolio
+
+        </footer>
+
+    </main>
+
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="../script.js"></script>
+
+</body>
+
+</html>
