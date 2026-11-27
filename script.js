@@ -399,3 +399,22 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 });
+/* Open project when clicking anywhere on the card */
+
+document.querySelectorAll(".project-card").forEach(card => {
+
+    card.addEventListener("click", event => {
+
+        if (event.target.closest("a")) {
+            return;
+        }
+
+        const link = card.querySelector("a[href]");
+
+        if (link) {
+            window.location.href = link.href;
+        }
+
+    });
+
+});

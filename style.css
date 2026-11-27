@@ -1797,22 +1797,14 @@ footer {
     }
 
 }
-/* Make entire project card clickable */
+/* Clickable project cards */
 
 .project-card {
-    position: relative;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
-.project-card a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: 22px;
-}
-
-.project-card:focus-within {
-    border-color: #2563eb;
-    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.15);
+.project-card:focus:not(:focus-visible) {
+    outline: none;
 }
